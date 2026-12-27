@@ -7,14 +7,13 @@ allprojects {
     }
 }
 
-subprojects {
-    beforeEvaluate {
-        if (project.name == "zego_zim" || project.name == "zego_express_engine") {
-            project.extensions.extraProperties.set("jcenter", {
-                project.repositories.maven { url = uri("https://bintray.com") }
-            })
+gradle.beforeProject {
+    val repos = project.repositories as? org.gradle.api.plugins.ExtensionAware
+    repos?.extensions?.extraProperties?.set("jcenter", object : groovy.lang.Closure<Any?>(this) {
+        fun doCall() {
+            project.repositories.mavenCentral()
         }
-    }
+    })
 }
 
 val newBuildDir: Directory = rootProject.layout.buildDirectory.dir("../../build").get()
